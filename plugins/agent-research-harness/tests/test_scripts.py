@@ -205,11 +205,70 @@ class Init(unittest.TestCase):
             code, out, _ = run("init_project.py", TEMPLATES, d, "--project", "Demo", "--owner", "Sam")
             self.assertEqual(code, 0)
             self.assertEqual(read_text(os.path.join(d, "GOAL.md")), "mine\n")
-            for f in ("CLAUDE.md", ".claude/frozen.txt", ".gitignore", "docs/LAB_LOG.md", "docs/SOURCES.md", "docs/HARNESS.md"):
+            for f in ("CLAUDE.md", ".claude/frozen.txt", ".gitignore", "docs/LAB_LOG.md", "docs/SOURCES.md", "docs/HARNESS.md",
+                      "docs/research/README.md", "docs/research/experiments/_TEMPLATE.md"):
                 self.assertTrue(os.path.exists(os.path.join(d, f)), f)
             self.assertTrue(read_text(os.path.join(d, "CLAUDE.md")).startswith("# Demo"))
             self.assertIn("left untouched 1: GOAL.md", out)
             self.assertIn("created 0:", run("init_project.py", TEMPLATES, d)[1])
+
+
+class Record(unittest.TestCase):
+    PAGE = ("# EXP-001: demo\n\n**Status:** done\n**As of:** 2026-01-01 10:00\n\n## Question\nq\n## Design\nd\n## Runs\n`runs/cloud/run-1`\n"
+            "## Against expectation\nNothing\n## Results\nsee `src/metrics.py`\n## Interpretation\ni\n"
+            "## Limits and unverified\nseed not recorded\n## Reproduce\nr\n## Next\nn\n")
+    FRONT = ("# Record\n## The question\n## State now\n## Against expectation\n## How to pick this up\n"
+             "## How the solution works\n## Experiments\n"
+             "| Id | Question | Status | Headline | Page |\n|---|---|---|---|---|\n"
+             "| EXP-001 | q | done | r | [page](experiments/EXP-001-demo.md) |\n## Spend\n## Decisions\n## Terms\n## Open issues and unverified\n")
+
+    def build(self, d, page=None, front=None):
+        os.makedirs(os.path.join(d, "docs", "research", "experiments"))
+        os.makedirs(os.path.join(d, "runs", "cloud", "run-1"))
+        os.makedirs(os.path.join(d, "src"))
+        write_text(os.path.join(d, "src", "metrics.py"), "x = 1\n")
+        write_text(os.path.join(d, "docs", "research", "README.md"), front or self.FRONT)
+        write_text(os.path.join(d, "docs", "research", "experiments", "EXP-001-demo.md"), page or self.PAGE)
+
+    def check(self, d):
+        code, out, _ = run("check_research_record.py", d)
+        return code, json.loads(out)
+
+    def test_good_record_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d)
+            code, out = self.check(d)
+            self.assertEqual((code, out["problems"]), (0, []))
+            self.assertEqual((out["run_records_covered"], out["not_recorded_gaps"]), (1, 1))
+
+    def test_uncovered_run_and_missing_path_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d, page=self.PAGE.replace("src/metrics.py", "src/gone.py"))
+            os.makedirs(os.path.join(d, "runs", "cloud", "run-2"))
+            code, out = self.check(d)
+            self.assertEqual(code, 1)
+            self.assertEqual(out["cited_paths_missing"], 1)
+            self.assertTrue(any("run-2" in p for p in out["problems"]))
+
+    def test_structure_failures(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.build(d, page=self.PAGE.replace("## Against expectation\nNothing\n", "").replace("done", "finished").replace("**As of:**", "As of"),
+                       front=self.FRONT.replace("| EXP-001 | q | done | r | [page](experiments/EXP-001-demo.md) |\n", ""))
+            code, out = self.check(d)
+            text = " ".join(out["problems"])
+            self.assertEqual(code, 1)
+            for needle in ("Against expectation", "status line", "experiment table", "As of"):
+                self.assertIn(needle, text)
+
+    def test_no_record_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(run("check_research_record.py", d)[0], 1)
+
+    def test_fresh_template_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            run("init_project.py", TEMPLATES, d)
+            code, out = self.check(d)
+            self.assertEqual((code, out["experiment_pages"]), (0, 0))
 
 
 if __name__ == "__main__":

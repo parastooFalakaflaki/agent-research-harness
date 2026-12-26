@@ -10,4 +10,5 @@ argument-hint: "[project name]"
 4. If the folder is not a git repository, ask before running `git init`.
 5. Fill in `GOAL.md` with the owner: the question, what done looks like, what would count against the expected answer, and what is out of scope. Leave the spending cap as "Not set" unless the owner gives an amount and a period.
 6. Check the guards are live, and say plainly if the check fails. Ask the owner to run `echo harness-selftest.txt >> .claude/frozen.txt` in a terminal, then try to create `harness-selftest.txt` with the Write tool. It must be blocked. Then ask the owner to delete that line from the list. If the write is not blocked, the hooks are not active in this session: tell the owner, and do not describe any file as frozen until it is fixed.
-7. Say what comes next: `/agent-research-harness:design-harness`, before any pipeline or experiment code.
+7. Tell the owner the research record starts empty at `docs/research/README.md` and is filled by `/agent-research-harness:document-research`.
+8. Say what comes next: `/agent-research-harness:design-harness`, before any pipeline or experiment code.

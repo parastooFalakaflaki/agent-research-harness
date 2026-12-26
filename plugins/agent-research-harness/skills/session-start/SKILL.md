@@ -2,7 +2,7 @@
 name: session-start
 description: Open a work session on a research project. Reads the goal and lab log, checks for stale sources and drift, and states the one thing this session will finish.
 ---
-1. Read `GOAL.md` and the newest entry of `docs/LAB_LOG.md`. Do not rely on memory of earlier sessions.
+1. Read `GOAL.md`, the newest entry of `docs/LAB_LOG.md`, and the front page of the research record, `docs/research/README.md`. Do not rely on memory of earlier sessions.
 2. Run `git status` and `git log -3 --oneline` if this is a repository. Report uncommitted work.
 3. List rows in `docs/SOURCES.md` older than 30 days. Name the ones today's work depends on; those get rechecked first (`/agent-research-harness:freshness-check`).
 4. If the project has a lockfile, check the environment matches it and report drift.

@@ -1,6 +1,6 @@
 # {{PROJECT}}
 
-Read `GOAL.md` and the newest entry of `docs/LAB_LOG.md` before doing anything. The harness design is in `docs/HARNESS.md`.
+Read `GOAL.md` and the newest entry of `docs/LAB_LOG.md` before doing anything. The harness design is in `docs/HARNESS.md`. What is known so far, and how each experiment was designed and what it found, is in `docs/research/`.
 
 "The owner" below is the person named in `GOAL.md`.
 
@@ -24,11 +24,14 @@ Paths listed in `.claude/frozen.txt` cannot be changed (a hook blocks it). Chang
 - Every paid job has a hard stop that does not depend on anyone watching: a time limit, a spend counter, or both.
 - No account creation, message, submission, publication or contact with other people without the owner's explicit yes.
 
+## The research record
+`docs/research/` is kept current by the `research-scribe` agent (`/agent-research-harness:document-research`): after each experiment, when a design is decided, and at the end of a session. A planned experiment gets its page before it runs. Do not write results into the record by hand from the conversation; the scribe reads the run records.
+
 ## Speed and cost changes
 A cheaper or faster setting is adopted only through `/agent-research-harness:optimize-safely`: measure first, change one thing, and keep it only if the harness's pass test holds on the fixed sample.
 
 ## Routines
-`/agent-research-harness:session-start`, `session-end`, `design-harness`, `pilot-run`, `optimize-safely`, `freshness-check`, `verify-claims`. Reviewer agents: `results-verifier`, `claim-checker`.
+`/agent-research-harness:session-start`, `session-end`, `design-harness`, `pilot-run`, `optimize-safely`, `document-research`, `freshness-check`, `verify-claims`. Agents: `research-scribe`, `results-verifier`, `claim-checker`.
 
 ## Secrets
 Only in `.env` (mode 600, never committed) or the provider's secret store. Never in scripts, logs, chat or commits.

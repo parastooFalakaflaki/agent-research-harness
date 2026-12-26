@@ -53,7 +53,15 @@ It checks today's prices, runs two or three items as a smoke test, then the fixe
 
 It measures where the cost goes, tries one saving at a time, and keeps a saving only if the pass test holds on the same sample.
 
-**6. Before a number or a document leaves the project.**
+**6. Keep the research record current.**
+
+```
+/agent-research-harness:document-research
+```
+
+Run it when an experiment's design is decided, after each run, and after a decision that changes the approach. The record lives in `docs/research/`: a front page (state now, how to pick this up, how the solution works, a table of experiments) and one page per experiment (question, design, runs, what went against expectation, results with their source files, limits, how to reproduce). An audit script then checks that every page is complete, every cited path exists and no run folder is left undocumented.
+
+**7. Before a number or a document leaves the project.**
 
 ```
 /agent-research-harness:verify-claims report.md runs/
@@ -94,11 +102,12 @@ Each exits with a non-zero code when the test fails, so it can gate a script.
 | `design-harness` | Before writing pipeline or experiment code |
 | `pilot-run` | Before any paid or long job |
 | `optimize-safely` | When a job is too slow or too expensive |
+| `document-research` | After each experiment or decision, to keep the research record current |
 | `session-start`, `session-end` | Around each work session |
 | `freshness-check` | Before relying on an interface, price or deadline |
 | `verify-claims` | Before a document leaves the project |
 
-**Reviewer agents**, both read-only: `results-verifier` recomputes numbers from raw records; `claim-checker` checks citations and facts against their sources.
+**Agents.** `research-scribe` keeps the research record: a front page and one page per experiment, written from the run records, so the project can be picked up cold and audited. It writes only under `docs/research/`. Two reviewers are read-only: `results-verifier` recomputes numbers from raw records, and `claim-checker` checks citations and facts against their sources.
 
 **Guards** (hooks). They do nothing in a project without a frozen list or credentials in play.
 - Files listed in `.claude/frozen.txt` cannot be changed by the agent.
@@ -108,6 +117,7 @@ Each exits with a non-zero code when the test fails, so it can gate a script.
 - `compare_outputs.py`: item-by-item equality of two runs.
 - `noise_floor.py`: run-to-run spread of a score, and a pass test against a margin.
 - `spend_guard.py`: a spend counter that halts at a cap, for services billed per use.
+- `check_research_record.py`: audits the research record's structure: required sections, cited paths that exist, every run folder covered by a page.
 - `check_arxiv_ids.py`: confirms cited arXiv identifiers exist and prints their titles.
 
 ## Two tracks
@@ -131,6 +141,7 @@ No prices are stored. The pilot reads them on the day.
 
 - The scripts have tests: `python3 -I plugins/agent-research-harness/tests/test_scripts.py`.
 - The routines were used, in an earlier project-specific form, on one evaluation-only project. The exact track is proven there. The scored track and the no-labels guidance follow established evaluation practice and have not yet been run end to end.
+- The research scribe was tested on one real project with two days of undocumented work. It wrote eight experiment pages covering all 14 run records, and found 11 places where the project's own documents disagreed with its records. A fresh agent given only those pages could re-verify every finished number and name the next step; what it could not do went back into the scribe's instructions. That was done by running the agent's instructions directly, not through an installed copy of the plugin.
 - It has not been used on a project that trains models.
 - The shell-command guard is a tripwire, not a sandbox. See the playbook.
 

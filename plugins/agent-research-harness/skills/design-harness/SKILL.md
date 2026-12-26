@@ -46,4 +46,6 @@ Copy it from `GOAL.md`, and say which measurement would show it.
 ## 9. Freeze
 List the files to freeze: scoring code, evaluation set, pilot sample, and on the scored track the rubric, the grader prompt and the margin. The owner adds them to `.claude/frozen.txt` by hand. Record the decision in `docs/LAB_LOG.md`.
 
+Then run `/agent-research-harness:document-research` so each planned experiment has a page, with its design and today's date, before any result exists.
+
 Finish by stating the pass test in one sentence. `/agent-research-harness:pilot-run` and `/agent-research-harness:optimize-safely` will use exactly that sentence.
