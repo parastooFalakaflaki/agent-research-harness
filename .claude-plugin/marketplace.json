@@ -1,0 +1,12 @@
+{
+  "name": "agent-research-harness",
+  "description": "Rules, routines and guards for agent-run research that stays honest and cheap",
+  "owner": { "name": "parastoofalakaflaki" },
+  "plugins": [
+    {
+      "name": "agent-research-harness",
+      "source": "./plugins/agent-research-harness",
+      "description": "Evidence rules, frozen scoring, pilot-before-spend, harness design and independent verification for research projects"
+    }
+  ]
+}

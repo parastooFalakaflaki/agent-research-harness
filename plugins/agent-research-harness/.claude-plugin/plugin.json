@@ -1,0 +1,17 @@
+{
+  "name": "agent-research-harness",
+  "displayName": "Agent Research Harness",
+  "version": "0.1.0",
+  "description": "Evidence rules, frozen scoring, pilot-before-spend, harness design and independent verification for research projects",
+  "author": {
+    "name": "parastoofalakaflaki"
+  },
+  "license": "MIT",
+  "keywords": [
+    "research",
+    "evaluation",
+    "reproducibility",
+    "cost-control"
+  ],
+  "repository": "https://github.com/parastoofalakaflaki/agent-research-harness"
+}
