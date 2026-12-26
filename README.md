@@ -7,15 +7,80 @@ It came out of one real project: re-running a set of model evaluation experiment
 ## Install
 
 ```
-/plugin marketplace add parastoofalakaflaki/agent-research-harness
+/plugin marketplace add parastooFalakaflaki/agent-research-harness
 /plugin install agent-research-harness@agent-research-harness
 ```
 
-Then, in a new project folder:
+## How to use
+
+Routines are typed as `/agent-research-harness:<name>`. You can also just describe what you want ("pilot this before we run it") and Claude will pick the routine. Setup is the exception: `init` only runs when you type it.
+
+**1. Set up the project, once.**
 
 ```
 /agent-research-harness:init
 ```
+
+It creates `CLAUDE.md`, `GOAL.md`, `docs/LAB_LOG.md`, `docs/SOURCES.md`, `docs/HARNESS.md` and `.claude/frozen.txt`, and never overwrites a file that exists. Fill in `GOAL.md` with Claude: the question, what done looks like, and what would count against the expected answer. Write a spending cap there before any paid run.
+
+**2. Design the harness before writing the experiment.**
+
+```
+/agent-research-harness:design-harness
+```
+
+You decide what "correct" means for each output, fix the evaluation set and a small pilot sample, and choose a track (exact or scored). The result is `docs/HARNESS.md`, ending in a one-sentence pass test.
+
+**3. Freeze what gives results their meaning.** Add the scoring code, evaluation set and pilot sample to the frozen list yourself, in a terminal. Claude cannot edit this list, on purpose.
+
+```
+echo "src/metrics.py" >> .claude/frozen.txt
+```
+
+**4. Build, then pilot before any paid or long run.**
+
+```
+/agent-research-harness:pilot-run
+```
+
+It checks today's prices, runs two or three items as a smoke test, then the fixed sample with official settings. You get cost per item, failures as a count, and a projection of the full run against your cap. It then stops and asks. Nothing large runs without your yes.
+
+**5. If the projection is too high, optimise without changing results.**
+
+```
+/agent-research-harness:optimize-safely
+```
+
+It measures where the cost goes, tries one saving at a time, and keeps a saving only if the pass test holds on the same sample.
+
+**6. Before a number or a document leaves the project.**
+
+```
+/agent-research-harness:verify-claims report.md runs/
+```
+
+Two read-only agents recompute the numbers from the raw records and check each citation and fact against its source.
+
+**Every session.** Start with `/agent-research-harness:session-start` and end with `/agent-research-harness:session-end`. The first reads the goal and the last log entry and names the one thing to finish. The second runs the tests, writes the log entry and commits.
+
+**When relying on something outside the project** (a library interface, a price, a deadline): `/agent-research-harness:freshness-check`.
+
+### What stays yours
+
+The question, the spending cap, the frozen list, the margin on the scored track, any labels, and anything that reaches other people. See `docs/PLAYBOOK.md`.
+
+### Using the scripts directly
+
+They are plain Python with no dependencies, under `plugins/agent-research-harness/scripts/`:
+
+```
+python3 compare_outputs.py reference.jsonl candidate.jsonl --key id --field output
+python3 noise_floor.py floor run1.jsonl run2.jsonl run3.jsonl
+python3 noise_floor.py compare --reference run1.jsonl run2.jsonl run3.jsonl --candidate new.jsonl --margin 0.02
+python3 spend_guard.py total runs/spend.jsonl --cap 5
+```
+
+Each exits with a non-zero code when the test fails, so it can gate a script.
 
 ## What you get
 
