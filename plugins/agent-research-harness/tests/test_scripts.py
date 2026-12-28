@@ -271,5 +271,44 @@ class Record(unittest.TestCase):
             self.assertEqual((code, out["experiment_pages"]), (0, 0))
 
 
+class Guards(unittest.TestCase):
+    def test_install_keeps_settings_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, ".claude"))
+            path = os.path.join(root, ".claude", "settings.json")
+            write_text(path, json.dumps({"permissions": {"deny": ["Read(./.env)"]},
+                                         "hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "true"}]}]}}))
+            code, out, _ = run("install_guards.py", root)
+            self.assertEqual(code, 0)
+            self.assertIn("hook entries added: 4", out)
+            first = json.loads(read_text(path))
+            self.assertEqual(first["permissions"], {"deny": ["Read(./.env)"]})
+            self.assertEqual(first["hooks"]["PreToolUse"][0]["hooks"][0]["command"], "true")
+            self.assertIn("hook entries added: 0", run("install_guards.py", root)[1])
+            self.assertEqual(json.loads(read_text(path)), first)
+            # The installed copies work as hooks from the project's own folder.
+            write_text(os.path.join(root, ".claude", "frozen.txt"), "src/metrics.py\n")
+            payload = json.dumps({"tool_name": "Edit", "tool_input": {"file_path": "src/metrics.py"}, "cwd": root})
+            p = subprocess.run([sys.executable, "-I", os.path.join(root, ".claude", "hooks", "guard_frozen.py")], input=payload,
+                               env={**os.environ, "CLAUDE_PROJECT_DIR": root}, capture_output=True, text=True, timeout=60)
+            self.assertEqual(p.returncode, 2)
+
+    def test_install_refuses_broken_settings(self):
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, ".claude"))
+            path = os.path.join(root, ".claude", "settings.json")
+            write_text(path, "{not json")
+            self.assertEqual(run("install_guards.py", root)[0], 1)
+            self.assertEqual(read_text(path), "{not json")
+            self.assertFalse(os.path.exists(os.path.join(root, ".claude", "hooks")))
+
+
+class Standalone(unittest.TestCase):
+    def test_built_skill_matches_plugin(self):
+        tool = os.path.join(HERE, "..", "..", "..", "tools", "build_skill.py")
+        p = subprocess.run([sys.executable, "-I", tool, "--check"], capture_output=True, text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

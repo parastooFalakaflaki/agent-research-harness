@@ -1,0 +1,3 @@
+# One path or pattern per line, relative to the project root. Files matching a line cannot be changed.
+# Only the owner edits this file, after the decision is recorded in docs/LAB_LOG.md.
+# Typical entries once they exist: the scoring code, the evaluation set, the rubric, the grader prompt.

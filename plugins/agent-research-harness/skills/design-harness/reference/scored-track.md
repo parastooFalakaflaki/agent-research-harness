@@ -17,7 +17,7 @@ Run the unchanged reference pipeline on the same set several times. The spread o
 - A few repeats give a rough estimate. Report the number of repeats next to the figure.
 
 ## If a model does the grading
-Guidance read on the page cited in `docs/SOURCES.md` of this plugin's repository: use detailed rubrics, ask for a specific constrained verdict rather than a qualitative one, and let the grader reason before it gives the verdict. It also says to test an LLM grader for reliability before scaling it.
+Guidance read on the page cited in `docs/SOURCES.md` of the harness's repository: use detailed rubrics, ask for a specific constrained verdict rather than a qualitative one, and let the grader reason before it gives the verdict. It also says to test an LLM grader for reliability before scaling it.
 
 - The grader is checked against labels the owner made, on a sample the grader has not been tuned on. Report agreement as counts (for example 44 of 50).
 - State the acceptable agreement before measuring it.

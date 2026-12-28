@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PreToolUse hook: block changes to files listed in <project>/.claude/frozen.txt. Exit code 2 blocks.
 
-Does nothing in a project that has no frozen list, so the plugin is safe to leave enabled everywhere.
+Does nothing in a project that has no frozen list, so it is safe to leave enabled everywhere.
 Edit, Write and NotebookEdit are checked exactly. Bash is checked by a heuristic (a command that names a
 frozen path together with something that writes); it is a tripwire, not a sandbox.
 """

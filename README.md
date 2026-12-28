@@ -137,10 +137,31 @@ The pilot is the same for any metered resource; a small meter file says what the
 
 No prices are stored. The pilot reads them on the day.
 
+## As one skill, without the plugin
+
+The same harness also ships as a single self-contained skill, `research-harness`, in [skill/research-harness](skill/research-harness). Use it where plugins are not available, or when you want one thing to call.
+
+Install it for every project on your machine:
+
+```bash
+git clone https://github.com/parastooFalakaflaki/agent-research-harness.git && mkdir -p ~/.claude/skills && cp -R agent-research-harness/skill/research-harness ~/.claude/skills/
+```
+
+Then type `/research-harness` and say what you are doing ("set up this project", "pilot this run", "document the experiments"). It picks the routine.
+
+What differs from the plugin:
+
+- **One entry point.** The nine routines are files inside the skill, read when needed.
+- **Guards are installed per project.** A skill cannot switch hooks on by itself, so its set-up routine asks first, then adds the frozen-file guard and the secret scan to the project's `.claude/settings.json`.
+- **Reviewers are role files.** The scribe, results verifier and claim checker are started as fresh subagents from `roles/`. Their tool limits are instructions, not enforced as they are in the plugin.
+
+Use one or the other in a project, not both. The skill is generated from the plugin by `tools/build_skill.py`, and a test fails if the two drift apart.
+
 ## What is tested and what is not
 
 - The scripts have tests: `python3 -I plugins/agent-research-harness/tests/test_scripts.py`.
 - The routines were used, in an earlier project-specific form, on one evaluation-only project. The exact track is proven there. The scored track and the no-labels guidance follow established evaluation practice and have not yet been run end to end.
+- The standalone skill's scripts were run end to end in an empty folder (project set-up, guard install, record audit), and the installed guard blocks an edit to a frozen file in a test. The skill has not yet been invoked in a live session, so routine selection and the guards' self-test in a new session are unproven.
 - The research scribe was tested on one real project with two days of undocumented work. It wrote eight experiment pages covering all 14 run records, and found 11 places where the project's own documents disagreed with its records. A fresh agent given only those pages could re-verify every finished number and name the next step; what it could not do went back into the scribe's instructions. That was done by running the agent's instructions directly, not through an installed copy of the plugin.
 - It has not been used on a project that trains models.
 - The shell-command guard is a tripwire, not a sandbox. See the playbook.
